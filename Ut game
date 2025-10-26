@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Quick Sort — Short Mobile Game</title>
+<style>
+  :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans',arial;}
+  body{margin:0;background:linear-gradient(180deg,#f7fbff,#e6f0ff);display:flex;flex-direction:column;min-height:100vh;align-items:center;justify-content:flex-start;padding:18px;box-sizing:border-box}
+  header{width:100%;max-width:640px;text-align:center;margin-bottom:12px}
+  h1{margin:0;font-size:20px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin:12px 0;width:100%;max-width:640px}
+  .card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 6px 20px rgba(20,40,80,0.08);width:100%;max-width:640px;box-sizing:border-box}
+  .game-area{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .item{font-size:72px;height:120px;display:flex;align-items:center;justify-content:center}
+  .controls{display:flex;gap:12px;width:100%;justify-content:space-around;padding-top:8px}
+  button{flex:1;padding:14px;border-radius:10px;border:0;font-size:16px;box-shadow:0 4px 12px rgba(0,0,0,0.06);cursor:pointer;background:#1976d2;color:white}
+  button.secondary{background:#4caf50}
+  .small{font-size:14px;color:#444}
+  .scoreline{display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;margin-bottom:8px}
+  .footer{margin-top:12px;font-size:13px;color:#666;text-align:center}
+  .muted{opacity:0.8}
+  .bigstat{font-weight:700;font-size:18px}
+  .center{display:flex;align-items:center;gap:10px}
+  .startbtn{background:#ff5722}
+  @media (max-width:420px){
+    .item{font-size:64px;height:110px}
+    button{font-size:15px;padding:12px}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Quick Sort — Short Game</h1>
+    <div class="small muted">Tap correct category. 30s rounds. Free & mobile-ready.</div>
+  </header>
+
+  <div class="topbar">
+    <div class="card" style="display:flex;gap:10px;align-items:center;flex:1">
+      <div class="center" style="flex:1">
+        <div>
+          <div class="small">Time</div>
+          <div class="bigstat" id="timer">30</div>
+        </div>
+        <div style="width:1px;height:40px;background:#eee"></div>
+        <div>
+          <div class="small">Score</div>
+          <div class="bigstat" id="score">0</div>
+        </div>
+      </div>
+      <button id="start" class="startbtn">Start</button>
+    </div>
+  </div>
+
+  <div class="card game-area" id="gamecard">
+    <div class="item" id="itemDisplay">🍎</div>
+    <div class="small muted">Category: <span id="roundinfo">—</span></div>
+    <div class="controls" id="controls">
+      <button id="btnYes">Food / Edible</button>
+      <button id="btnNo" class="secondary">Not Food</button>
+    </div>
+  </div>
+
+  <div class="footer card" style="max-width:640px;margin-top:12px">
+    <div class="small">Made with ❤️ — Short rounds, easy to expand. To host: GitHub Pages or embed via URL in Google Sites.</div>
+  </div>
+
+<script>
+(() => {
+  const items = [
+    {emoji:'🍎',cat:'food'},
+    {emoji:'🍌',cat:'food'},
+    {emoji:'🍓',cat:'food'},
+    {emoji:'🍕',cat:'food'},
+    {emoji:'🍪',cat:'food'},
+    {emoji:'🍇',cat:'food'},
+    {emoji:'🍉',cat:'food'},
+    {emoji:'🍊',cat:'food'},
+    {emoji:'🍩',cat:'food'},
+    {emoji:'🥕',cat:'food'},
+
+    {emoji:'🚗',cat:'not'},
+    {emoji:'🐶',cat:'not'},
+    {emoji:'🎧',cat:'not'},
+    {emoji:'🏀',cat:'not'},
+    {emoji:'📱',cat:'not'},
+    {emoji:'🪀',cat:'not'},
+    {emoji:'💡',cat:'not'},
+    {emoji:'🪑',cat:'not'},
+    {emoji:'📚',cat:'not'},
+    {emoji:'🧸',cat:'not'}
+  ];
+
+  let timerEl = document.getElementById('timer');
+  let scoreEl = document.getElementById('score');
+  let itemEl = document.getElementById('itemDisplay');
+  let startBtn = document.getElementById('start');
+  let btnYes = document.getElementById('btnYes');
+  let btnNo = document.getElementById('btnNo');
+  let roundInfo = document.getElementById('roundinfo');
+
+  let score = 0, timeLeft = 30, current = null, running=false, interval=null;
+
+  function pickItem(){
+    const i = Math.floor(Math.random()*items.length);
+    current = items[i];
+    itemEl.textContent = current.emoji;
+  }
+
+  function updateUI(){
+    scoreEl.textContent = score;
+    timerEl.textContent = timeLeft;
+    roundInfo.textContent = running ? 'Round active' : 'Idle';
+  }
+
+  function handleAnswer(answer){
+    if(!running) return;
+    if((answer==='food' && current.cat==='food') || (answer==='not' && current.cat==='not')){
+      score += 1;
+      // small feedback
+      itemEl.style.transform='scale(1.08)'; setTimeout(()=>itemEl.style.transform='scale(1)',120);
+    } else {
+      score = Math.max(0, score-1);
+      itemEl.style.opacity='0.6'; setTimeout(()=>itemEl.style.opacity='1',120);
+    }
+    pickItem();
+    updateUI();
+  }
+
+  btnYes.addEventListener('click', ()=>handleAnswer('food'));
+  btnNo.addEventListener('click', ()=>handleAnswer('not'));
+
+  startBtn.addEventListener('click', ()=>{
+    if(running) return;
+    score = 0;
+    timeLeft = 30;
+    running = true;
+    pickItem();
+    updateUI();
+    startBtn.textContent='Playing...';
+    interval = setInterval(()=>{
+      timeLeft -= 1;
+      if(timeLeft<=0){
+        clearInterval(interval);
+        running=false;
+        startBtn.textContent='Start';
+        roundInfo.textContent = 'Finished — Score: '+score;
+        // show final feedback
+        alert('Round finished! Score: '+score);
+      }
+      updateUI();
+    },1000);
+  });
+
+  // allow keyboard for desktop testing
+  window.addEventListener('keydown', (e)=>{
+    if(e.key==='ArrowLeft') handleAnswer('food');
+    if(e.key==='ArrowRight') handleAnswer('not');
+    if(e.key===' ' && !running) startBtn.click();
+  });
+
+  // initial UI
+  pickItem();
+  updateUI();
+})();
+</script>
+</body>
+</html>
